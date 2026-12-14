@@ -1,4 +1,6 @@
 INSERT INTO version (versionsnummer, datum, beschreibung)
-    VALUES ('1.0.0', '2026-12-14', 'oeffentlcih'),
-           ('1.0.1', '2026-12-15', 'intern'),
-           ('1.0.2', '2026-12-16', 'oeffentlich');
+VALUES ('v4.4.0', '2026-12-14', 'Rechnungen nach Datum filtern.');
+
+INSERT INTO aenderungspunkt (version_id, text, sichtbarkeit)
+VALUES (1, 'Du kannst Rechnungen jetzt nach Datum filtern.', 'oeffentlich'),
+       (1, 'Interne Bibliothek aktualisiert.', 'intern');
