@@ -1,0 +1,40 @@
+services:
+  db:
+    image: mariadb:11.4
+    container_name: rnm-db
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: release_notes
+      MARIADB_USER: rnm
+      MARIADB_PASSWORD: rnm
+    ports:
+      - "3306:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+      - ../sql:/docker-entrypoint-initdb.d
+
+  adminer:
+    image: adminer:4.8.1
+    container_name: rnm-adminer
+    ports:
+      - "8081:8080"
+    depends_on:
+      - db
+
+  directus:
+    image: directus/directus:12.3.1
+    container_name: rnm-directus
+    ports:
+      - "8055:8055"
+    environment:
+      KEY: "lokaler-test-key"
+      SECRET: "lokaler-test-secret"
+      DB_CLIENT: "sqlite3"
+      DB_FILENAME: "/directus/database/data.db"
+      PUBLIC_URL: "http://localhost:8055"
+    volumes:
+       - ./directus-data/database:/directus/database
+       - ./directus-data/uploads:/directus/uploads
+
+volumes:
+  db-data:

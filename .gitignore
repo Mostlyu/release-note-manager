@@ -2,3 +2,7 @@
 # ---- temporary files (scratch, not shipped) ---
 /Users/roymosley/Downloads/release-notes-manager/CLAUDE.md
 CLAUDE.md
+/Users/roymosley/Downloads/release-notes-manager/directus-export-2026-12-08
+directus-export-2026-12-08
+config/config.php
+docker/directus-data/

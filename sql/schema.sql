@@ -17,7 +17,7 @@ CREATE TABLE veroeffentlichung (
     id INT AUTO_INCREMENT PRIMARY KEY,
     version_id INT NOT NULL,
     kanal ENUM('directus', 'discord'),
-    zietpunkt DATETIME,
+    zeitpunkt DATETIME,
     ergebnis ENUM('erfolgreich', 'fehlgeschlagen'),
     fehlermeldung VARCHAR(250) NULL,
     FOREIGN KEY (version_id) REFERENCES version(id) ON DELETE RESTRICT
