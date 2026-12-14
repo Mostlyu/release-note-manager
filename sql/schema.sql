@@ -10,6 +10,7 @@ CREATE TABLE aenderungspunkt (
     id INT AUTO_INCREMENT PRIMARY KEY,
     version_id INT NOT NULL,
     text TEXT NOT NULL,
+    kategorie ENUM('Neu','Verbessert') NOT NULL,
     sichtbarkeit ENUM('intern','oeffentlich') NOT NULL,
     FOREIGN KEY (version_id) REFERENCES version(id) ON DELETE RESTRICT
 );
