@@ -1,14 +1,15 @@
 CREATE TABLE version (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  versionsnummer VARCHAR(50),
-  datum DATE,
+  versionsnummer VARCHAR(50) NOT NULL UNIQUE,
+  datum DATE NOT NULL,
+  beschreibung VARCHAR(250),
   status ENUM('Entwurf','freigegeben','veroeffentlicht') NOT NULL
 );
 
 CREATE TABLE aenderungspunkt (
     id INT AUTO_INCREMENT PRIMARY KEY,
     version_id INT NOT NULL,
-    text VARCHAR(250),
+    text TEXT NOT NULL,
     sichtbarkeit ENUM('intern','oeffentlich') NOT NULL,
     FOREIGN KEY (version_id) REFERENCES version(id) ON DELETE RESTRICT
 );
@@ -16,9 +17,9 @@ CREATE TABLE aenderungspunkt (
 CREATE TABLE veroeffentlichung (
     id INT AUTO_INCREMENT PRIMARY KEY,
     version_id INT NOT NULL,
-    kanal ENUM('directus', 'discord'),
-    zeitpunkt DATETIME,
-    ergebnis ENUM('erfolgreich', 'fehlgeschlagen'),
-    fehlermeldung VARCHAR(250) NULL,
+    kanal ENUM('directus', 'discord') NOT NULL,
+    zeitpunkt DATETIME NOT NULL,
+    ergebnis ENUM('erfolgreich', 'fehlgeschlagen') NOT NULL,
+    fehlermeldung TEXT NULL,
     FOREIGN KEY (version_id) REFERENCES version(id) ON DELETE RESTRICT
 );
