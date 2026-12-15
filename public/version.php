@@ -47,6 +47,7 @@ foreach ($punkte as $punkt) {
 <head>
     <meta charset="UTF-8">
     <title>Version <?= htmlspecialchars($version['versionsnummer'])  ?></title>
+    <link rel="stylesheet" href="style.css">
 </head>
     <body>
         <p><a href="index.php">Zurück zur Übersicht</a></p>
@@ -54,9 +55,10 @@ foreach ($punkte as $punkt) {
         <p>Status: <?= htmlspecialchars($version['status'])  ?></p>
         <h2>Änderungspunkte</h2>
         <table>
-            <tr><th>Text</th><th>Kategorie</th><th>Sichtbarkeit</th><th></th><th></th></tr>
-            <?php foreach ($punkte as $punkt): ?>
             <tr>
+                <th>Text</th><th>Kategorie</th><th>Sichtbarkeit</th><th></th><th></th></tr>
+            <?php foreach ($punkte as $punkt): ?>
+            <tr class="<?= $punkt['sichtbarkeit'] === 'intern' ? 'intern' : 'oeffentlich' ?>">
                 <td><?= htmlspecialchars($punkt['text']) ?></td>
                 <td><?= htmlspecialchars($punkt['kategorie']) ?></td>
                 <td><?= htmlspecialchars($punkt['sichtbarkeit']) ?></td>

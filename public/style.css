@@ -1,0 +1,5 @@
+/* /PF30/ interne Punkte sind ausgegraut und werden nicht veröffentlicht */
+tr.intern {
+    color: #777;
+    font-style: italic;
+}
