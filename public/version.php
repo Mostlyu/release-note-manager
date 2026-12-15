@@ -61,7 +61,7 @@ foreach ($punkte as $punkt) {
             <tr class="<?= $punkt['sichtbarkeit'] === 'intern' ? 'intern' : 'oeffentlich' ?>">
                 <td><?= htmlspecialchars($punkt['text']) ?></td>
                 <td><?= htmlspecialchars($punkt['kategorie']) ?></td>
-                <td><?= htmlspecialchars($punkt['sichtbarkeit']) ?></td>
+                <td><?= $punkt['sichtbarkeit'] === 'oeffentlich' ? 'Öffentlich' : 'Intern' ?></td>
                 <td>
                     <form method="post" onsubmit="return confirm('Punkt wirklich löschen?')">
                         <input type="hidden" name="aktion" value="loeschen">
