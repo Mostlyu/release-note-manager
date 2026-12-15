@@ -13,6 +13,19 @@ if ($version === null) {
 }
 
 $punkte = punkte_oeffentlich_laden($pdo, (int) $version['id']);
+$fehler = '';
+
+// /PF70/ Freigabe: Entwurf -> freigegeben
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (count($punkte) === 0) {
+            $fehler = 'Ohne öffentliche Punkte kann die Version nicht freigegeben werden.';
+        } elseif (version_status_setzen($pdo, (int) $version['id'], 'Entwurf', 'freigegeben')) {
+            header('Location: version.php?id=' . $version['id']);
+            exit;
+        } else {
+            $fehler = 'Die Version ist nicht mehr im Entwurf.';
+        }
+    }
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -30,5 +43,14 @@ $punkte = punkte_oeffentlich_laden($pdo, (int) $version['id']);
         <li><?= htmlspecialchars($punkt['kategorie']) ?>: <?= htmlspecialchars($punkt['text']) ?></li>
         <?php endforeach; ?>
     </ul>
+        <?php if ($fehler !== ''): ?>
+            <p class="fehler"><?= htmlspecialchars($fehler) ?></p>
+        <?php endif; ?>
+
+        <?php if ($version['status'] === 'Entwurf'): ?>
+            <form method="post">
+                <button type="submit">Freigeben</button>
+            </form>
+        <?php endif; ?>
 </body>
 </html>
