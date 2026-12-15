@@ -24,3 +24,11 @@ function version_finden(PDO $pdo, int $id): ?array
     $stmt->execute([$id]);
     return $stmt->fetch() ?: null;
 }
+
+// /PF70/ status ändern nur wenn die Version noch den erwarteten alten Status hat
+function version_status_setzen(PDO $pdo, int $id, string $vonStatus, string $nachStatus): bool
+{
+    $stmt = $pdo->prepare('UPDATE version SET status = ? WHERE id = ? AND status = ?');
+    $stmt->execute([$nachStatus, $id, $vonStatus]);
+    return $stmt->rowCount() === 1;
+}
