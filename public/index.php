@@ -25,12 +25,13 @@ $versionen = versionen_laden($pdo);
 <body>
     <h1>Versionen</h1>
     <table>
-        <tr><th>Version</th><th>Datum</th><th>Status</th></tr>
+        <tr><th>Version</th><th>Datum</th><th>Status</th><th></th></tr>
         <?php foreach ($versionen as $version): ?>
         <tr>
             <td><?= htmlspecialchars($version['versionsnummer']) ?></td>
             <td><?= htmlspecialchars($version['datum']) ?></td>
             <td><?= htmlspecialchars($version['status']) ?></td>
+            <td><a href="version.php?id=<?=  (int) $version['id'] ?>">Öffnen</a></td>
         </tr>
         <?php endforeach; ?>
     </table>
