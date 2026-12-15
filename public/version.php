@@ -69,6 +69,7 @@ foreach ($punkte as $punkt) {
 </head>
     <body>
         <p><a href="index.php">Zurück zur Übersicht</a></p>
+        <p><a href="vorschau.php?id=<?= (int) $version['id'] ?>">Vorschau</a></p>
         <h1>Version <?= htmlspecialchars($version['versionsnummer']) ?></h1>
         <p>Status: <?= htmlspecialchars($version['status'])  ?></p>
         <h2>Änderungspunkte</h2>

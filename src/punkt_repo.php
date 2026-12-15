@@ -31,3 +31,11 @@ function punkt_loeschen(PDO $pdo, int $id, int $versionId): void
     $stmt = $pdo->prepare('DELETE FROM aenderungspunkt WHERE id = ? AND version_id = ?');
     $stmt->execute([$id, $versionId]);
 }
+
+// /PF50/ Nur öffentliche Änderungspunkte einer Version laden
+function punkte_oeffentlich_laden(PDO $pdo, int $versionId): array
+{
+    $stmt = $pdo->prepare('SELECT * FROM aenderungspunkt WHERE version_id = ? AND sichtbarkeit = ? ORDER BY id ASC');
+    $stmt->execute([$versionId, 'oeffentlich']);
+    return $stmt->fetchAll();
+}
