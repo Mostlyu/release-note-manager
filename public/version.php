@@ -41,6 +41,17 @@ foreach ($punkte as $punkt) {
     }
 }
 
+// /PF30/ Punkte nach Sichtbarkeit zählen
+$anzahlOeffentlich = 0;
+$anzahlIntern = 0;
+foreach ($punkte as $punkt) {
+    if ($punkt['sichtbarkeit'] === 'oeffentlich') {
+        $anzahlOeffentlich++;
+    } else {
+        $anzahlIntern++;
+    }
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -75,6 +86,8 @@ foreach ($punkte as $punkt) {
             </tr>
             <?php endforeach; ?>
         </table>
+            <p><?= $anzahlOeffentlich ?> öffentliche, <?= $anzahlIntern ?> interne Punkte.
+                Interne Punkte werden nicht veröffentlicht.</p>
         <h2><?= $bearbeiten ? 'Änderungspunkt bearbeiten' : 'Neuer Änderungspunkt' ?></h2>
         <form method="post">
             <?php if ($bearbeiten): ?>
