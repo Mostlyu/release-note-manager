@@ -13,8 +13,15 @@ if ($version === null) {
     exit('Version nicht gefunden');
 }
 
+// /PF40/ änderungspunkte dürfen nur im Entwurf geändert werden
+$istEntwurf = $version['status'] === 'Entwurf';
+
 // /PF20/ /PF40/ Formular abgeschickt: anlegen oder löschen
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!$istEntwurf) {
+        http_response_code(403);
+        exit('Diese Version ist nicht mehr im Entwurf und kann nicht geändert werden.');
+    }
     $aktion = $_POST['aktion'] ?? '';
 
     if ($aktion === 'anlegen') {
@@ -67,12 +74,13 @@ foreach ($punkte as $punkt) {
         <h2>Änderungspunkte</h2>
         <table>
             <tr>
-                <th>Text</th><th>Kategorie</th><th>Sichtbarkeit</th><th></th><th></th></tr>
+                <th>Text</th><th>Kategorie</th><th>Sichtbarkeit</th><?php if ($istEntwurf): ?><th></th><th></th><?php endif; ?></tr>
             <?php foreach ($punkte as $punkt): ?>
             <tr class="<?= $punkt['sichtbarkeit'] === 'intern' ? 'intern' : 'oeffentlich' ?>">
                 <td><?= htmlspecialchars($punkt['text']) ?></td>
                 <td><?= htmlspecialchars($punkt['kategorie']) ?></td>
                 <td><?= $punkt['sichtbarkeit'] === 'oeffentlich' ? 'Öffentlich' : 'Intern' ?></td>
+                <?php if ($istEntwurf): ?>
                 <td>
                     <form method="post" onsubmit="return confirm('Punkt wirklich löschen?')">
                         <input type="hidden" name="aktion" value="loeschen">
@@ -83,12 +91,14 @@ foreach ($punkte as $punkt) {
                 <td>
                     <a href="version.php?id=<?= (int) $version['id'] ?>&bearbeiten=<?= (int) $punkt['id'] ?>">Bearbeiten</a>
                 </td>
+                <?php endif; ?>
             </tr>
             <?php endforeach; ?>
         </table>
             <p><?= $anzahlOeffentlich ?> öffentliche, <?= $anzahlIntern ?> interne Punkte.
                 Interne Punkte werden nicht veröffentlicht.</p>
-        <h2><?= $bearbeiten ? 'Änderungspunkt bearbeiten' : 'Neuer Änderungspunkt' ?></h2>
+        <?php if ($istEntwurf): ?>
+            <h2><?= $bearbeiten ? 'Änderungspunkt bearbeiten' : 'Neuer Änderungspunkt' ?></h2>
         <form method="post">
             <?php if ($bearbeiten): ?>
                 <input type="hidden" name="aktion" value="aendern">
@@ -110,5 +120,6 @@ foreach ($punkte as $punkt) {
                 <a href="version.php?id=<?= (int) $version['id'] ?>">Abbrechen</a>
             <?php endif; ?>
         </form>
+        <?php endif; ?>
 </body>
 </html>
