@@ -19,10 +19,10 @@ function punkt_anlegen(PDO $pdo, int $versionId, string $text, string $kategorie
 }
 
 // /PF40/ aenderungspunkt bearbeiten
-function punkt_aendern(PDO $pdo, int $id, string $text, string $kategorie, string $sichtbarkeit): void
+function punkt_aendern(PDO $pdo, int $id, string $text, string $kategorie, string $sichtbarkeit, int $versionId): void
 {
-    $stmt = $pdo->prepare('UPDATE aenderungspunkt SET text = ?, kategorie = ?, sichtbarkeit = ? WHERE id = ?');
-    $stmt->execute([$text, $kategorie, $sichtbarkeit, $id]);
+    $stmt = $pdo->prepare('UPDATE aenderungspunkt SET text = ?, kategorie = ?, sichtbarkeit = ? WHERE id = ? AND version_id = ?');
+    $stmt->execute([$text, $kategorie, $sichtbarkeit, $id, $versionId]);
 }
 
 // /PF40/ aenderungspunkt löschen

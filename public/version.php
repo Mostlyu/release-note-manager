@@ -23,12 +23,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($aktion === 'loeschen') {
         punkt_loeschen($pdo, (int) $_POST['punkt_id'], (int) $version['id']);
     }
+    if ($aktion === 'aendern') {
+        punkt_aendern($pdo, (int) $_POST['punkt_id'], $_POST['text'], $_POST['kategorie'], $_POST['sichtbarkeit'], (int) $version['id']);
+    }
 
     header('Location: version.php?id=' . $version['id']);
     exit;
 }
 
 $punkte = punkte_laden($pdo, (int) $version['id']);
+
+// /PF40/ punkt zum Bearbeiten auswählen
+$bearbeiten = null;
+foreach ($punkte as $punkt) {
+    if ($punkt['id'] === (int) ($_GET['bearbeiten'] ?? 0)) {
+        $bearbeiten = $punkt;
+    }
+}
 
 ?>
 <!DOCTYPE html>
@@ -43,7 +54,7 @@ $punkte = punkte_laden($pdo, (int) $version['id']);
         <p>Status: <?= htmlspecialchars($version['status'])  ?></p>
         <h2>Änderungspunkte</h2>
         <table>
-            <tr><th>Text</th><th>Kategorie</th><th>Sichtbarkeit</th><th></th></tr>
+            <tr><th>Text</th><th>Kategorie</th><th>Sichtbarkeit</th><th></th><th></th></tr>
             <?php foreach ($punkte as $punkt): ?>
             <tr>
                 <td><?= htmlspecialchars($punkt['text']) ?></td>
@@ -56,22 +67,33 @@ $punkte = punkte_laden($pdo, (int) $version['id']);
                         <button type="submit">Löschen</button>
                     </form>
                 </td>
+                <td>
+                    <a href="version.php?id=<?= (int) $version['id'] ?>&bearbeiten=<?= (int) $punkt['id'] ?>">Bearbeiten</a>
+                </td>
             </tr>
             <?php endforeach; ?>
         </table>
-        <h2>Neuer Änderungspunkt</h2>
-    <form method="post">
-        <input type="hidden" name="aktion" value="anlegen">
-        <p><label>Text<br><textarea name="text" rows="3" cols="60" required></textarea></label></p>
-        <p><label>Kategorie
-            <select name="kategorie">
-                <option value="Neu">Neu</option>
-                <option value="Verbessert">Verbessert</option>
-            </select></label></p>
-        <p>Sichtbarkeit:
-            <label><input type="radio" name="sichtbarkeit" value="intern" checked> intern</label>
-            <label><input type="radio" name="sichtbarkeit" value="oeffentlich"> öffentlich</label></p>
-        <button type="submit">Hinzufügen</button>
-    </form>
+        <h2><?= $bearbeiten ? 'Änderungspunkt bearbeiten' : 'Neuer Änderungspunkt' ?></h2>
+        <form method="post">
+            <?php if ($bearbeiten): ?>
+                <input type="hidden" name="aktion" value="aendern">
+                <input type="hidden" name="punkt_id" value="<?= (int) $bearbeiten['id'] ?>">
+            <?php else: ?>
+                <input type="hidden" name="aktion" value="anlegen">
+            <?php endif; ?>
+            <p><label>Text<br><textarea name="text" rows="3" cols="60" required><?= htmlspecialchars($bearbeiten['text'] ?? '') ?></textarea></label></p>
+            <p><label>Kategorie
+                <select name="kategorie">
+                    <option value="Neu">Neu</option>
+                    <option value="Verbessert" <?= ($bearbeiten['kategorie'] ?? '') === 'Verbessert' ? 'selected' : '' ?>>Verbessert</option>
+                </select></label></p>
+            <p>Sichtbarkeit:
+                <label><input type="radio" name="sichtbarkeit" value="intern" <?= ($bearbeiten['sichtbarkeit'] ?? 'intern') === 'intern' ? 'checked' : '' ?>> intern</label>
+                <label><input type="radio" name="sichtbarkeit" value="oeffentlich" <?= ($bearbeiten['sichtbarkeit'] ?? '') === 'oeffentlich' ? 'checked' : '' ?>> öffentlich</label></p>
+            <button type="submit"><?= $bearbeiten ? 'Speichern' : 'Hinzufügen' ?></button>
+            <?php if ($bearbeiten): ?>
+                <a href="version.php?id=<?= (int) $version['id'] ?>">Abbrechen</a>
+            <?php endif; ?>
+        </form>
 </body>
 </html>
