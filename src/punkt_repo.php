@@ -26,8 +26,8 @@ function punkt_aendern(PDO $pdo, int $id, string $text, string $kategorie, strin
 }
 
 // /PF40/ aenderungspunkt löschen
-function punkt_loeschen(PDO $pdo, int $id): void
+function punkt_loeschen(PDO $pdo, int $id, int $versionId): void
 {
-    $stmt = $pdo->prepare('DELETE FROM aenderungspunkt WHERE id = ?');
-    $stmt->execute([$id]);
+    $stmt = $pdo->prepare('DELETE FROM aenderungspunkt WHERE id = ? AND version_id = ?');
+    $stmt->execute([$id, $versionId]);
 }
