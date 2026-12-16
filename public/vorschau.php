@@ -3,6 +3,7 @@
 require __DIR__ . '/../src/db.php';
 require __DIR__ . '/../src/version_repo.php';
 require __DIR__ . '/../src/punkt_repo.php';
+require __DIR__ . '/../src/release_note.php';
 
 $pdo = db();
 $version = version_finden($pdo, (int) ($_GET['id'] ?? 0));
@@ -13,6 +14,7 @@ if ($version === null) {
 }
 
 $punkte = punkte_oeffentlich_laden($pdo, (int) $version['id']);
+$releaseNote = release_note_text($punkte);
 $fehler = '';
 
 // /PF70/ Freigabe: Entwurf -> freigegeben
@@ -38,11 +40,7 @@ $fehler = '';
     <p><a href="version.php?id=<?= (int) $version['id'] ?>">Zurück</a></p>
     <h1>Vorschau Version <?= htmlspecialchars($version['versionsnummer']) ?></h1>
     <p>Interne Punkte werden nicht veröffentlicht.</p>
-    <ul>
-        <?php foreach ($punkte as $punkt): ?>
-        <li><?= htmlspecialchars($punkt['kategorie']) ?>: <?= htmlspecialchars($punkt['text']) ?></li>
-        <?php endforeach; ?>
-    </ul>
+    <pre><?= htmlspecialchars($releaseNote) ?></pre>
         <?php if ($fehler !== ''): ?>
             <p class="fehler"><?= htmlspecialchars($fehler) ?></p>
         <?php endif; ?>
