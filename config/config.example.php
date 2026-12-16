@@ -5,4 +5,6 @@ return [
     'db_name' => 'release_notes',
     'db_user' => 'BENUTZERNAME',
     'db_pass' => 'PASSWORT',
+
+    'discord_webhook_url' => 'DISCORD_WEBHOOK_URL',
 ];
