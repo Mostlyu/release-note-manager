@@ -17,25 +17,42 @@ if ($version === null) {
 $istEntwurf = $version['status'] === 'Entwurf';
 
 // /PF20/ /PF40/ Formular abgeschickt: anlegen oder löschen
+$fehler = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$istEntwurf) {
         http_response_code(403);
         exit('Diese Version ist nicht mehr im Entwurf und kann nicht geändert werden.');
     }
-    $aktion = $_POST['aktion'] ?? '';
+        $aktion = $_POST['aktion'] ?? '';
+    $text = trim($_POST['text'] ?? '');
+    $kategorie = $_POST['kategorie'] ?? '';
+    $sichtbarkeit = $_POST['sichtbarkeit'] ?? '';
 
-    if ($aktion === 'anlegen') {
-        punkt_anlegen($pdo, (int) $version['id'], $_POST['text'], $_POST['kategorie'], $_POST['sichtbarkeit']);
-    }
-    if ($aktion === 'loeschen') {
-        punkt_loeschen($pdo, (int) $_POST['punkt_id'], (int) $version['id']);
-    }
-    if ($aktion === 'aendern') {
-        punkt_aendern($pdo, (int) $_POST['punkt_id'], $_POST['text'], $_POST['kategorie'], $_POST['sichtbarkeit'], (int) $version['id']);
+    // /PF20/ /PF30/ Eingaben pruefen (nur beim Anlegen und Aendern)
+    if ($aktion === 'anlegen' || $aktion === 'aendern') {
+        if ($text === '') {
+            $fehler = 'Bitte einen Text eingeben.';
+        } elseif (!in_array($kategorie, ['Neu', 'Verbessert'], true)) {
+            $fehler = 'Bitte eine gültige Kategorie auswählen.';
+        } elseif (!in_array($sichtbarkeit, ['oeffentlich', 'intern'], true)) {
+            $fehler = 'Bitte eine gültige Sichtbarkeit auswählen.';
+        }
     }
 
-    header('Location: version.php?id=' . $version['id']);
-    exit;
+    // nur ohne Fehler speichern und weiterleiten
+    if ($fehler === '') {
+        if ($aktion === 'anlegen') {
+            punkt_anlegen($pdo, (int) $version['id'], $text, $kategorie, $sichtbarkeit);
+        }
+        if ($aktion === 'loeschen') {
+            punkt_loeschen($pdo, (int) $_POST['punkt_id'], (int) $version['id']);
+        }
+        if ($aktion === 'aendern') {
+            punkt_aendern($pdo, (int) $_POST['punkt_id'], $text, $kategorie, $sichtbarkeit, (int) $version['id']);
+        }
+        header('Location: version.php?id=' . $version['id']);
+        exit;
+    }
 }
 
 $punkte = punkte_laden($pdo, (int) $version['id']);
@@ -100,6 +117,9 @@ foreach ($punkte as $punkt) {
                 Interne Punkte werden nicht veröffentlicht.</p>
         <?php if ($istEntwurf): ?>
             <h2><?= $bearbeiten ? 'Änderungspunkt bearbeiten' : 'Neuer Änderungspunkt' ?></h2>
+                     <?php if ($fehler !== ''): ?>
+             <p class="fehler"><?= htmlspecialchars($fehler) ?></p>
+         <?php endif; ?>
         <form method="post">
             <?php if ($bearbeiten): ?>
                 <input type="hidden" name="aktion" value="aendern">
