@@ -12,3 +12,15 @@ function protokoll_schreiben(PDO $pdo, int $versionId, string $kanal, string $fe
     );
     $stmt->execute([$versionId, $kanal, $ergebnis, $fehler === '' ? null : $fehler]);
 }
+
+// /PF90/ alle Versuche laden, neueste zuerst, mit Versionsnummer und Status
+function protokoll_laden(PDO $pdo): array
+{
+    $stmt = $pdo->query(
+        'SELECT veroeffentlichung.*, version.versionsnummer, version.status
+         FROM veroeffentlichung
+         JOIN version ON veroeffentlichung.version_id = version.id
+         ORDER BY veroeffentlichung.zeitpunkt DESC'
+    );
+    return $stmt->fetchAll();
+}
