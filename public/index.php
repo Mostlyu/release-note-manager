@@ -12,6 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $versionsnummer = trim($_POST['versionsnummer'] ?? '');
     $datum = $_POST['datum'] ?? '';
     $d = DateTime::createFromFormat('Y-m-d', $datum);
+    $beschreibung = trim($_POST['beschreibung'] ?? '');
 
     if ($versionsnummer === '') {
         $fehler = 'Bitte eine Versionsnummer eingeben.';
@@ -19,9 +20,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $fehler = 'Bitte ein gültiges Datum eingeben.';
     } elseif (!preg_match('/^\d+\.\d+\.\d+$/', $versionsnummer)) {
         $fehler = 'Die Versionsnummer muss das Format 4.5.0 haben.';
+    } elseif ($beschreibung === '') {
+        $fehler = 'Bitte eine Beschreibung eingeben.';
+    } elseif (mb_strlen($beschreibung) > 250) {
+        $fehler = 'Die Beschreibung darf nicht länger als 250 Zeichen sein.';
     } else {
         try {
-            version_anlegen($pdo, $versionsnummer, $datum);
+            version_anlegen($pdo, $versionsnummer, $datum, $beschreibung);
             header('Location: index.php');
             exit;
         } catch (PDOException $e) {
@@ -65,6 +70,7 @@ $versionen = versionen_laden($pdo);
         <form method="post">
             <label>Version <input type="text" name="versionsnummer" required></label>
             <label>Datum <input type="date" name="datum" required></label>
+            <label>Beschreibung <input type="text" name="beschreibung" maxlength="250" required></label>
             <button type="submit">Neue Version anlegen</button>
         </form>
 </body>
