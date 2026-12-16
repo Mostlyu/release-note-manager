@@ -4,6 +4,8 @@ require __DIR__ . '/../src/db.php';
 require __DIR__ . '/../src/version_repo.php';
 require __DIR__ . '/../src/punkt_repo.php';
 require __DIR__ . '/../src/release_note.php';
+require __DIR__ . '/../src/protokoll_repo.php';
+require __DIR__ . '/../src/publisher.php';
 
 $pdo = db();
 $version = version_finden($pdo, (int) ($_GET['id'] ?? 0));
@@ -22,8 +24,15 @@ $fehler = '';
         if (count($punkte) === 0) {
             $fehler = 'Ohne öffentliche Punkte kann die Version nicht freigegeben werden.';
         } elseif (version_status_setzen($pdo, (int) $version['id'], 'Entwurf', 'freigegeben')) {
-            header('Location: version.php?id=' . $version['id']);
-            exit;
+            // /PF80/ direkt nach der Freigabe veroeffentlichen
+            $veroeffentlichungsFehler = version_veroeffentlichen($pdo, $version);
+            if ($veroeffentlichungsFehler === '') {   // Erfolg?
+                header('Location: version.php?id=' . $version['id']);
+                exit;
+            }
+            // /PQ60/ Fehler anzeigen, Status bleibt 'freigegeben' (/PF100/ folgt in AP12)
+            $fehler = 'Veröffentlichung fehlgeschlagen: ' . $veroeffentlichungsFehler;
+            $version['status'] = 'freigegeben';
         } else {
             $fehler = 'Die Version ist nicht mehr im Entwurf.';
         }

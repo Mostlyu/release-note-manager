@@ -35,3 +35,24 @@ function discord_senden(string $webhookUrl, string $text): string
     }
     return '';
 }
+
+// /PF80/ /PQ60/ Version veroeffentlichen (ab AP11: zuerst Directus, dann Discord)
+// Rueckgabe: '' bei Erfolg, sonst Fehlermeldung
+function version_veroeffentlichen(PDO $pdo, array $version): string
+{
+    $config = require __DIR__ . '/../config/config.php';
+    $versionId = (int) $version['id'];
+    $releaseNote = release_note_text(punkte_oeffentlich_laden($pdo, $versionId));
+
+    // Discord: Versionsnummer fett als Ueberschrift, darunter das gemeinsame Template
+    $discordText = '**Version ' . $version['versionsnummer'] . "**\n\n" . $releaseNote;
+    $fehler = discord_senden($config['discord_webhook_url'], $discordText);
+    protokoll_schreiben($pdo, $versionId, 'discord', $fehler);
+
+    if ($fehler !== '') {
+        return $fehler;
+    }
+
+    version_status_setzen($pdo, $versionId, 'freigegeben', 'veroeffentlicht');
+    return '';
+}
