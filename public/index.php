@@ -5,11 +5,34 @@ require __DIR__ . '/../src/version_repo.php';
 
 $pdo = db();
 
-// /PF10/ Formular wurde abgeschickt: neue Version speichern
+$fehler = '';
+
+// /PF10/ Formular wurde abgeschickt: Eingaben pruefen, dann speichern
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    version_anlegen($pdo, $_POST['versionsnummer'], $_POST['datum']);
-    header('Location: index.php');
-    exit;
+    $versionsnummer = trim($_POST['versionsnummer'] ?? '');
+    $datum = $_POST['datum'] ?? '';
+    $d = DateTime::createFromFormat('Y-m-d', $datum);
+
+    if ($versionsnummer === '') {
+        $fehler = 'Bitte eine Versionsnummer eingeben.';
+    } elseif ($d === false || $d->format('Y-m-d') !== $datum) {
+        $fehler = 'Bitte ein gültiges Datum eingeben.';
+    } elseif (!preg_match('/^\d+\.\d+\.\d+$/', $versionsnummer)) {
+        $fehler = 'Die Versionsnummer muss das Format 4.5.0 haben.';
+    } else {
+        try {
+            version_anlegen($pdo, $versionsnummer, $datum);
+            header('Location: index.php');
+            exit;
+        } catch (PDOException $e) {
+            // 1062 = doppelter Eintrag (UNIQUE)
+            if ($e->errorInfo[1] === 1062) {
+                $fehler = 'Diese Versionsnummer gibt es schon.';
+            } else {
+                throw $e;
+            }
+        }
+    }
 }
 
 $versionen = versionen_laden($pdo);
@@ -36,6 +59,9 @@ $versionen = versionen_laden($pdo);
     </table>
 
     <h2>Neue Version</h2>
+    <?php if ($fehler !== ''): ?>
+        <p class="fehler"><?= htmlspecialchars($fehler) ?></p>
+    <?php endif; ?>
         <form method="post">
             <label>Version <input type="text" name="versionsnummer" required></label>
             <label>Datum <input type="date" name="datum" required></label>
