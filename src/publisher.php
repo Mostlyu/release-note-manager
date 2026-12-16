@@ -56,3 +56,34 @@ function version_veroeffentlichen(PDO $pdo, array $version): string
     version_status_setzen($pdo, $versionId, 'freigegeben', 'veroeffentlicht');
     return '';
 }
+
+// /PF80/ Release-Note als neuen Eintrag in Directus anlegen (REST-API)
+// Rueckgabe: '' bei Erfolg, sonst Fehlermeldung (fuer /PF90/)
+function directus_senden(string $url, string $token, array $daten): string
+    {
+        $ch = curl_init(rtrim($url, '/') . '/items/envoix_releases');
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Content-Type: application/json',
+            'Authorization: Bearer ' . $token,
+        ]);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($daten));
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+
+        $antwort = curl_exec($ch);
+        $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlFehler = curl_error($ch);
+        curl_close($ch);
+
+        if ($antwort === false) {
+            return 'Keine Verbindung zu Directus: ' . $curlFehler;
+        }
+        if ($status !== 200) {
+            // Directus schickt den Grund als JSON: {"errors":[{"message":"..."}]}
+            $json = json_decode($antwort, true);
+            $grund = $json['errors'][0]['message'] ?? '';
+            return 'Directus antwortete mit Status ' . $status . ': ' . $grund;
+        }
+        return '';
+}
