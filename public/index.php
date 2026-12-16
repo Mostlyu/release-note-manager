@@ -51,6 +51,7 @@ $versionen = versionen_laden($pdo);
 </head>
 <body>
     <h1>Versionen</h1>
+    <p><a href="protokoll.php">Veröffentlichungsprotokoll</a></p>
     <table>
         <tr><th>Version</th><th>Datum</th><th>Status</th><th></th></tr>
         <?php foreach ($versionen as $version): ?>
