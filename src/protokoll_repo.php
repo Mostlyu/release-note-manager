@@ -20,7 +20,7 @@ function protokoll_laden(PDO $pdo): array
         'SELECT veroeffentlichung.*, version.versionsnummer, version.status
          FROM veroeffentlichung
          JOIN version ON veroeffentlichung.version_id = version.id
-         ORDER BY veroeffentlichung.zeitpunkt DESC'
+         ORDER BY veroeffentlichung.zeitpunkt DESC, veroeffentlichung.id DESC'
     );
     return $stmt->fetchAll();
 }
