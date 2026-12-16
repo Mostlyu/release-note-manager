@@ -44,6 +44,19 @@ function version_veroeffentlichen(PDO $pdo, array $version): string
     $versionId = (int) $version['id'];
     $releaseNote = release_note_text(punkte_oeffentlich_laden($pdo, $versionId));
 
+    $daten = [
+        'version' => 'v' . $version['versionsnummer'],
+        'release_date' => $version['datum'],
+        'release_notes' => $releaseNote,
+        'description' => $version['beschreibung'],
+    ];
+    $fehler = directus_senden($config['directus_url'], $config['directus_token'], $daten);
+    protokoll_schreiben($pdo, $versionId, 'directus', $fehler);
+
+    if ($fehler !== '') {
+        return $fehler;   // /PQ60/ Abbruch: Discord wird nicht versucht
+    }
+
     // Discord: Versionsnummer fett als Ueberschrift, darunter das gemeinsame Template
     $discordText = '**Version ' . $version['versionsnummer'] . "**\n\n" . $releaseNote;
     $fehler = discord_senden($config['discord_webhook_url'], $discordText);
