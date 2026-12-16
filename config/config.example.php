@@ -7,4 +7,7 @@ return [
     'db_pass' => 'PASSWORT',
 
     'discord_webhook_url' => 'DISCORD_WEBHOOK_URL',
+
+    'directus_url' => 'DIRECTUS_URL',
+    'directus_token' => 'DIRECTUS_TOKEN',
 ];
