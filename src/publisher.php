@@ -71,7 +71,7 @@ function version_veroeffentlichen(PDO $pdo, array $version): string
     }
 
     // Discord: Versionsnummer fett als Ueberschrift, darunter das gemeinsame Template
-    $discordText = '**Version ' . $version['versionsnummer'] . "**\n\n" . $releaseNote;
+    $discordText = discord_text($version, $releaseNote);
     $fehler = discord_senden($config['discord_webhook_url'], $discordText);
     protokoll_schreiben($pdo, $versionId, 'discord', $fehler);
 

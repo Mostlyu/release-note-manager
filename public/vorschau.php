@@ -23,6 +23,8 @@ $fehler = '';
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (count($punkte) === 0) {
             $fehler = 'Ohne öffentliche Punkte kann die Version nicht freigegeben werden.';
+        } elseif (mb_strlen(discord_text($version, $releaseNote)) > 2000) {
+            $fehler = 'Die Release-Note ist zu lang für Discord (max. 2000 Zeichen). Bitte Punkte kürzen.';
         } elseif (version_status_setzen($pdo, (int) $version['id'], 'Entwurf', 'freigegeben')) {
             // /PF80/ direkt nach der Freigabe veroeffentlichen
             $veroeffentlichungsFehler = version_veroeffentlichen($pdo, $version);

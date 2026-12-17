@@ -39,3 +39,9 @@ function kurzbeschreibung(array $punkte): string
     $text = implode(', ', $texte);
     return mb_substr($text, 0, 500);
 }
+
+// /PQ20/ Text fuer Discord: Versionsnummer fett, darunter das gemeinsame Template
+function discord_text(array $version, string $releaseNote): string
+    {
+        return '**Version ' . $version['versionsnummer'] . "**\n\n" . $releaseNote;
+    }
