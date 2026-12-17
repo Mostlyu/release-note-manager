@@ -32,7 +32,7 @@ $fehler = '';
                 header('Location: version.php?id=' . $version['id']);
                 exit;
             }
-            // /PQ60/ Fehler anzeigen, Status bleibt 'freigegeben' (/PF100/ folgt in AP12)
+            // /PF100/ Erneut senden im Protokoll
             $fehler = 'Veröffentlichung fehlgeschlagen: ' . $veroeffentlichungsFehler;
             $version['status'] = 'freigegeben';
         } else {
@@ -55,7 +55,7 @@ $fehler = '';
         <?php if ($fehler !== ''): ?>
             <p class="fehler"><?= htmlspecialchars($fehler) ?></p>
             <?php if ($version['status'] === 'freigegeben'): ?>
-                <p><a href="protokoll.php?id=<?= (int) $version['id'] ?>">Zum Protokoll – dort „Erneut senden“</a></p>
+                <p><a href="protokoll.php">Zum Protokoll – dort „Erneut senden“</a></p>
             <?php endif; ?>
         <?php endif; ?>
 
