@@ -42,14 +42,15 @@ function version_veroeffentlichen(PDO $pdo, array $version): string
 {
     $config = require __DIR__ . '/../config/config.php';
     $versionId = (int) $version['id'];
-    $releaseNote = release_note_text(punkte_oeffentlich_laden($pdo, $versionId));
+    $punkte = punkte_oeffentlich_laden($pdo, $versionId);
+    $releaseNote = release_note_text($punkte);
 
     if (!kanal_erfolgreich($pdo, $versionId, 'directus')) {
         $daten = [
             'version' => 'v' . $version['versionsnummer'],
             'release_date' => $version['datum'],
             'release_notes' => $releaseNote,
-            'description' => $version['beschreibung'],
+            'description' => kurzbeschreibung($punkte),
         ];
 
         $fehler = directus_senden($config['directus_url'], $config['directus_token'], $daten);

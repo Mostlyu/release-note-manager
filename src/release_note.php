@@ -24,3 +24,18 @@ function release_note_text(array $punkte): string
 
     return trim($text);
 }
+
+// /PF55/ Kurzbeschreibung fuer Directus (description):
+// oeffentliche Punkte mit Komma verbinden, hoechstens 500 Zeichen
+function kurzbeschreibung(array $punkte): string
+{
+    $texte = [];
+    foreach ($punkte as $punkt) {
+        // zweite Sicherung fuer /PF50/, wie in release_note_text()
+        if ($punkt['sichtbarkeit'] === 'oeffentlich') {
+            $texte[] = $punkt['text'];
+        }
+    }
+    $text = implode(', ', $texte);
+    return mb_substr($text, 0, 500);
+}
