@@ -8,7 +8,6 @@ require __DIR__ . '/../src/protokoll_repo.php';
 require __DIR__ . '/../src/publisher.php';
 
 $pdo = db();
-$eintraege = protokoll_laden($pdo);
 $fehler = '';
 
 // /PF100/ Erneut senden: nur fuer Versionen, die freigegeben, aber noch nicht veroeffentlicht sind
