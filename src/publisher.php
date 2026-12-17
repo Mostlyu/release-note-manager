@@ -50,7 +50,8 @@ function version_veroeffentlichen(PDO $pdo, array $version): string
             'version' => 'v' . $version['versionsnummer'],
             'release_date' => $version['datum'],
             'release_notes' => $releaseNote,
-            'description' => kurzbeschreibung($punkte),
+            'description' => kurzbeschreibung($punkte),   // /PF55/
+            'is_current' => true,                         // /PF85/ neue Version ist die aktuelle
         ];
 
         $fehler = directus_senden($config['directus_url'], $config['directus_token'], $daten);
@@ -59,6 +60,14 @@ function version_veroeffentlichen(PDO $pdo, array $version): string
         if ($fehler !== '') {
             return $fehler;   // /PQ60/ Abbruch: Discord wird nicht versucht
         }
+    }
+    // /PF85/ danach alle anderen Eintraege umschalten
+    // ausserhalb des if, damit es beim erneuten Senden wiederholt wird
+    $fehler = directus_aktuell_setzen($config['directus_url'], $config['directus_token'], 'v' . $version['versionsnummer']);
+    protokoll_schreiben($pdo, $versionId, 'directus', $fehler);
+
+    if ($fehler !== '') {
+        return $fehler;   // /PQ60/ Abbruch: Discord wird nicht versucht
     }
 
     // Discord: Versionsnummer fett als Ueberschrift, darunter das gemeinsame Template
@@ -104,3 +113,42 @@ function directus_senden(string $url, string $token, array $daten): string
         }
         return '';
 }
+
+// /PF85/ alle anderen Eintraege auf is_current = false setzen
+// darf wiederholt werden (bei „Erneut senden“ aendert sich nichts doppelt)
+function directus_aktuell_setzen(string $url, string $token, string $neueVersion): string
+    {
+        $daten = [
+            'query' => [
+                'filter' => [
+                    'is_current' => ['_eq' => true],
+                    'version' => ['_neq' => $neueVersion],
+                ],
+            ],
+            'data' => ['is_current' => false],
+        ];
+
+        $ch = curl_init(rtrim($url, '/') . '/items/envoix_releases');
+        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'PATCH');   // aendern statt anlegen
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Content-Type: application/json',
+            'Authorization: Bearer ' . $token,
+        ]);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($daten));
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+
+        $antwort = curl_exec($ch);
+        $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlFehler = curl_error($ch);
+        curl_close($ch);
+
+        if ($antwort === false) {
+            return 'Keine Verbindung zu Directus: ' . $curlFehler;
+        }
+        if ($status !== 200) {
+            $json = json_decode($antwort, true);
+            return 'Directus (is_current) antwortete mit Status ' . $status . ': ' . ($json['errors'][0]['message'] ?? '');
+        }
+        return '';
+    }
