@@ -48,7 +48,7 @@ $eintraege = protokoll_laden($pdo);
         <p>Noch keine Veröffentlichungen.</p>
     <?php else: ?>
     <table>
-        <tr><th>Version</th><th>Kanal</th><th>Zeitpunkt</th><th>Ergebnis</th><th>Fehlermeldung</th></tr>
+        <tr><th>Version</th><th>Kanal</th><th>Zeitpunkt</th><th>Ergebnis</th><th>Fehlermeldung</th><th>Aktion</th></tr>
         <?php foreach ($eintraege as $eintrag): ?>
         <tr>
             <td><?= htmlspecialchars($eintrag['versionsnummer']) ?></td>
