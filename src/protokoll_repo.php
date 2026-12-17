@@ -24,3 +24,14 @@ function protokoll_laden(PDO $pdo): array
     );
     return $stmt->fetchAll();
 }
+
+// /PF100/ wurde dieser Kanal fuer die Version schon erfolgreich beliefert?
+function kanal_erfolgreich(PDO $pdo, int $versionId, string $kanal): bool
+{
+    $stmt = $pdo->prepare(
+        'SELECT COUNT(*) FROM veroeffentlichung
+         WHERE version_id = ? AND kanal = ? AND ergebnis = ?'
+    );
+    $stmt->execute([$versionId, $kanal, 'erfolgreich']);
+    return (int) $stmt->fetchColumn() > 0;
+}
