@@ -48,6 +48,7 @@ $versionen = versionen_laden($pdo);
 <head>
     <meta charset="UTF-8">
     <title>Versionen</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <h1>Versionen</h1>
