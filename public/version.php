@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         http_response_code(403);
         exit('Diese Version ist nicht mehr im Entwurf und kann nicht geändert werden.');
     }
-        $aktion = $_POST['aktion'] ?? '';
+    $aktion = $_POST['aktion'] ?? '';
     $text = trim($_POST['text'] ?? '');
     $kategorie = $_POST['kategorie'] ?? '';
     $sichtbarkeit = $_POST['sichtbarkeit'] ?? '';
@@ -32,6 +32,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($aktion === 'anlegen' || $aktion === 'aendern') {
         if ($text === '') {
             $fehler = 'Bitte einen Text eingeben.';
+        } elseif (mb_strlen($text) > 500) {
+            $fehler = 'Der Text darf höchstens 500 Zeichen lang sein.';
         } elseif (!in_array($kategorie, ['Neu', 'Verbessert'], true)) {
             $fehler = 'Bitte eine gültige Kategorie auswählen.';
         } elseif (!in_array($sichtbarkeit, ['oeffentlich', 'intern'], true)) {
@@ -127,7 +129,7 @@ foreach ($punkte as $punkt) {
             <?php else: ?>
                 <input type="hidden" name="aktion" value="anlegen">
             <?php endif; ?>
-            <p><label>Text<br><textarea name="text" rows="3" cols="60" required><?= htmlspecialchars($bearbeiten['text'] ?? '') ?></textarea></label></p>
+            <p><label>Text<br><textarea name="text" rows="3" cols="60" maxlength="500" required><?= htmlspecialchars($bearbeiten['text'] ?? '') ?></textarea></label></p>
             <p><label>Kategorie
                 <select name="kategorie">
                     <option value="Neu">Neu</option>
