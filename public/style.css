@@ -1,5 +1,274 @@
-/* /PF30/ interne Punkte sind ausgegraut und werden nicht veröffentlicht */
-tr.intern {
-    color: #777;
+/* /PQ10/ /PQ30/ Gemeinsame Gestaltung fuer alle Seiten
+   Farben: Discord (Blurple, Gruen, Rot, Dunkelgrau) + Directus (Lila, helles Blaugrau) */
+
+/* ---------- 1. Alle Farben an einer Stelle ---------- */
+:root {
+    --discord-blurple: #5865f2;
+    --discord-blurple-dunkel: #4752c4;
+    --discord-dunkel: #313338;
+    --discord-text-hell: #dbdee1;
+    --discord-gruen: #23a55a;
+    --discord-rot: #da373c;
+    --discord-gelb: #f0b232;
+    --directus-lila: #6644ff;
+    --directus-hintergrund: #f0f4f9;
+    --directus-text: #172940;
+    --directus-rand: #d3dae4;
+    --grau: #6b7280;
+    --weiss: #ffffff;
+}
+
+/* ---------- 2. Grundlayout: ruhig, gross, schmale Spalte ---------- */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 32px 64px;
+    background: var(--directus-hintergrund);
+    color: var(--directus-text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+/* Farbstreifen oben: links Discord, rechts Directus */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--discord-blurple), var(--directus-lila));
+}
+
+h1 {
+    font-size: 2rem;
+    margin: 16px 0 12px;
+}
+
+h2 {
+    font-size: 1.35rem;
+    margin: 40px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--directus-rand);
+}
+
+/* ---------- 3. Links als Buttons: jede Aktion sieht klickbar aus ---------- */
+a {
+    display: inline-block;
+    padding: 6px 14px;
+    border: 2px solid var(--discord-blurple);
+    border-radius: 8px;
+    background: var(--weiss);
+    color: var(--discord-blurple);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+a:hover {
+    background: var(--discord-blurple);
+    color: var(--weiss);
+}
+
+/* Vorschau ist der naechste wichtige Schritt: gefuellter Button */
+a[href^="vorschau.php"] {
+    background: var(--discord-blurple);
+    color: var(--weiss);
+}
+
+a[href^="vorschau.php"]:hover {
+    background: var(--discord-blurple-dunkel);
+}
+
+/* ---------- 4. Buttons ---------- */
+button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    background: var(--discord-blurple);
+    color: var(--weiss);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--discord-blurple-dunkel);
+}
+
+/* /PF100/ Erneut senden: gelb = hier muss ich etwas tun */
+td form button {
+    background: var(--discord-gelb);
+    color: var(--directus-text);
+}
+
+/* /PF40/ Loeschen: rot = Vorsicht */
+form[onsubmit] button {
+    background: var(--discord-rot);
+    color: var(--weiss);
+}
+
+/* /PF70/ Freigeben (unter der Vorschau): gruen und gross */
+pre ~ form button {
+    background: var(--discord-gruen);
+    font-size: 1.1rem;
+    padding: 14px 28px;
+}
+
+/* Tastatur-Fokus immer gut sichtbar */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 3px solid var(--directus-lila);
+    outline-offset: 2px;
+}
+
+/* ---------- 5. Tabellen: weisse Karte, dunkler Kopf ---------- */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--weiss);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(23, 41, 64, 0.12);
+}
+
+th {
+    background: var(--discord-dunkel);
+    color: var(--weiss);
+    text-align: left;
+    padding: 12px 14px;
+}
+
+td {
+    padding: 12px 14px;
+    border-top: 1px solid var(--directus-rand);
+    vertical-align: middle;
+}
+
+tr:hover td {
+    background: #f7f8ff;
+}
+
+/* Formulare in Tabellenzellen ohne Abstand */
+td form {
+    margin: 0;
+}
+
+/* /PF30/ oeffentlich = gruener Rand links */
+tr.oeffentlich td:first-child {
+    border-left: 6px solid var(--discord-gruen);
+}
+
+/* /PF30/ intern = grau, kursiv, grauer Rand: wird nicht veroeffentlicht */
+tr.intern td {
+    color: var(--grau);
     font-style: italic;
+    background: #f3f4f6;
+}
+
+tr.intern td:first-child {
+    border-left: 6px solid var(--grau);
+}
+
+/* ---------- 6. Eingabeformular als weisse Karte ---------- */
+body > form:has(label) {
+    max-width: 600px;
+    padding: 24px;
+    background: var(--weiss);
+    border-radius: 10px;
+    border-top: 5px solid var(--directus-lila);
+    box-shadow: 0 1px 3px rgba(23, 41, 64, 0.12);
+}
+
+form p {
+    margin: 0 0 16px;
+}
+
+/* jedes Feld in eigener Zeile, Beschriftung fett darueber */
+form label {
+    display: block;
+    margin-bottom: 16px;
+    font-weight: 600;
+}
+
+input[type="text"],
+input[type="date"],
+textarea,
+select {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 10px 12px;
+    border: 2px solid var(--directus-rand);
+    border-radius: 8px;
+    background: var(--weiss);
+    color: var(--directus-text);
+    font: inherit;
+}
+
+input[type="text"]:focus,
+input[type="date"]:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--discord-blurple);
+}
+
+/* /PF30/ Radio-Buttons nebeneinander und gross genug zum Klicken */
+form label:has(input[type="radio"]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 24px 0 0;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--discord-blurple);
+}
+
+/* ---------- 7. Meldungen ---------- */
+
+/* Fehler: rot, fett, nicht zu uebersehen (/PF100/, Eingabevalidierung) */
+.fehler {
+    padding: 14px 18px;
+    background: #fde8e8;
+    border-left: 6px solid var(--discord-rot);
+    border-radius: 8px;
+    color: #8a1c1f;
+    font-weight: 600;
+}
+
+.fehler::before {
+    content: "⚠ ";
+}
+
+/* Info direkt unter der Ueberschrift (Status bzw. Hinweis "Interne Punkte ...") */
+h1 + p:not(:has(a)) {
+    padding: 12px 18px;
+    background: #ece8ff;
+    border-left: 6px solid var(--directus-lila);
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+/* ---------- 8. /PF50/ Vorschau sieht aus wie eine Discord-Nachricht ---------- */
+pre {
+    padding: 20px 24px;
+    background: var(--discord-dunkel);
+    color: var(--discord-text-hell);
+    border-left: 6px solid var(--discord-blurple);
+    border-radius: 8px;
+    font-family: inherit;
+    white-space: pre-wrap;
+    line-height: 1.7;
 }
