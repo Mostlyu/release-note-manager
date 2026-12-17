@@ -9,11 +9,11 @@ function versionen_laden(PDO $pdo): array
 }
 
 // /PF10/ neue version anlegen, gibt die neue id zurück
-function version_anlegen(PDO $pdo, string $versionsnummer, string $datum, string $beschreibung): int
+function version_anlegen(PDO $pdo, string $versionsnummer, string $datum): int
 {
-    $stmt = $pdo->prepare('INSERT INTO version (versionsnummer, datum, beschreibung)
-        VALUES (?, ?, ?)');
-    $stmt->execute([$versionsnummer, $datum, $beschreibung]);
+    $stmt = $pdo->prepare('INSERT INTO version (versionsnummer, datum)
+        VALUES (?, ?)');
+    $stmt->execute([$versionsnummer, $datum]);
     return (int) $pdo->lastInsertId();
 }
 
