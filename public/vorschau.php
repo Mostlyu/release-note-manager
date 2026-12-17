@@ -54,6 +54,9 @@ $fehler = '';
     <pre><?= htmlspecialchars($releaseNote) ?></pre>
         <?php if ($fehler !== ''): ?>
             <p class="fehler"><?= htmlspecialchars($fehler) ?></p>
+            <?php if ($version['status'] === 'freigegeben'): ?>
+                <p><a href="protokoll.php?id=<?= (int) $version['id'] ?>">Zum Protokoll – dort „Erneut senden“</a></p>
+            <?php endif; ?>
         <?php endif; ?>
 
         <?php if ($version['status'] === 'Entwurf'): ?>
