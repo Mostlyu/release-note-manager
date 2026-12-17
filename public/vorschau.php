@@ -32,7 +32,7 @@ $fehler = '';
                 header('Location: version.php?id=' . $version['id']);
                 exit;
             }
-            // /PF100/ Erneut senden im Protokoll
+            // /PQ60/ Fehler anzeigen, Status bleibt 'freigegeben' (/PF100/ Erneut senden im Protokoll)
             $fehler = 'Veröffentlichung fehlgeschlagen: ' . $veroeffentlichungsFehler;
             $version['status'] = 'freigegeben';
         } else {
