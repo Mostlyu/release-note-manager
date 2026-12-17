@@ -2,7 +2,6 @@ CREATE TABLE version (
   id INT AUTO_INCREMENT PRIMARY KEY,
   versionsnummer VARCHAR(50) NOT NULL UNIQUE,
   datum DATE NOT NULL,
-  beschreibung VARCHAR(250),
   status ENUM('Entwurf','freigegeben','veroeffentlicht') NOT NULL
 );
 
