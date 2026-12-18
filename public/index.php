@@ -36,6 +36,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $versionen = versionen_laden($pdo);
+// /PQ10/ nur die neuesten 5 Versionen zeigen, mit ?alle=1 alle
+$anzahl = count($versionen);
+$alle = isset($_GET['alle']);
+if (!$alle) {
+    $versionen = array_slice($versionen, 0, 5);
+}
 
 ?>
 <!DOCTYPE html>
@@ -59,7 +65,15 @@ $versionen = versionen_laden($pdo);
         </tr>
         <?php endforeach; ?>
     </table>
-
+    <?php if ($anzahl > 5): ?>
+        <p class="rechts">
+            <?php if ($alle): ?>
+                <a href="index.php">Weniger anzeigen</a>
+            <?php else: ?>
+                <a href="index.php?alle=1">Alle <?= $anzahl ?> Versionen anzeigen</a>
+            <?php endif; ?>
+        </p>
+    <?php endif; ?>
     <h2>Neue Version</h2>
     <?php if ($fehler !== ''): ?>
         <p class="fehler"><?= htmlspecialchars($fehler) ?></p>
