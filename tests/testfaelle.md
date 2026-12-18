@@ -1,0 +1,33 @@
+# Testfälle – Release-Notes-Manager
+
+Testumgebung: PHP 8.2.4 (XAMPP), MariaDB 11.4 (Docker), Directus 12.3.1 (lokal), Discord-Testkanal, Chrome 159.0.8154.108 / Firefox 162.0.1
+
+| Nr. | Anforderung | Vorbedingung | Schritte / Eingabe | Erwartetes Ergebnis | Tatsächliches Ergebnis | OK? |
+|---|---|---|---|---|---|---|
+| TF01 | /PF10/ | – | Neue Version: 4.8.0, 20.12.2026 → Anlegen | Version erscheint in der Übersicht mit Status „Entwurf“ | Version erscheint in der Übersicht mit Status „Entwurf“ | OK |
+| TF02 | /PF10/ | 4.8.0 existiert | Neue Version mit Nummer 4.8.0 anlegen | Meldung „Diese Versionsnummer gibt es schon.“, keine zweite Version |  Meldung „Diese Versionsnummer gibt es schon.“, keine zweite Version|OK |
+| TF03 | /PF10/ | – | Versionsnummer „4.8“ eingeben | "Die Versionsnummer muss das Format 4.5.0 haben." |"Die Versionsnummer muss das Format 4.5.0 haben." | OK|
+| TF04 | /PF20/ | 4.8.0 existiert | Bearbeteiten drucken, und text Eingeben | Änderungspunkten erscheint in der Übersicht und peicherung in der Tabelle aenderungspunkt | Änderungspunkten erscheint in der Übersicht und peicherung in der Tabelle aenderungspunkt| OK |
+| TF05 | /PF30/ | TF04 durchgeführt| bearbeiten und sichtbarkeit andern | neue sichtbarkeit sollte oben erscheint | neue sichtbarkeit erscheint oben | OK |
+| TF06 | /PF35/ | TF04 durchgeführt| bearbeiten und kategorie andern | neue kategorie sollte oben erscheint | neue kategorie erscheint oben | OK |
+| TF07 | /PF40/ | TF04 durchgeführt| Aenderungspunkte löschen | Aenderungspunkt gelöscht werden | Aenderungspunkte gelöscht | OK |
+| TF08 | /PF50/ | TF04 durchgeführt| Vorscha drucken | sollte 'Interne Punkte werden nicht veröffentlicht.' anzeigen | zeigt 'Interne Punkte werden nicht veröffentlicht.' oben an | OK |
+| TF09 | /PF20/ | Version im Entwurf | Text nur aus Leerzeichen „ “ -> Hinzufügen | Meldung „Bitte einen Text eingeben.“, kein neuer Punkt | Meldung „Bitte einen Text eingeben.“, kein neuer Punkt | OK |
+| TF10 | /PF20/ | Version im Entwurf | 501 Zeichen in das Textfeld einfügen | Feld nimmt nur 500 Zeichen an (maxlength); nach Entfernen von maxlength in den DevTools: Meldung „Der Text darf höchstens 500 Zeichen lang sein.“ | Feld nimmt nur 500 Zeichen an (maxlength); nach Entfernen von maxlength in den DevTools: Meldung „Der Text darf höchstens 500 Zeichen lang sein.“ | OK |
+| TF11 | /PF20/ | Version im Entwurf | Text `<script>alert(1)</script>` -> Hinzufügen | Text wird als normaler Text angezeigt, kein Popup (htmlspecialchars) | Text wird als normaler Text angezeigt, kein Popup (htmlspecialchars) | OK |
+| TF12 | /PF50/ | 1 öffentlicher + 1 interner Punkt | Vorschau öffnen | Vorschau-Text enthält nur den öffentlichen Punkt | Vorschau-Text enthält nur den öffentlichen Punkt | OK |
+| TF13 | /PF50/ /PF70/ | Version nur mit internen Punkten | Vorschau -> Freigeben | Meldung „Ohne öffentliche Punkte kann die Version nicht freigegeben werden.“, Status bleibt „Entwurf“ | Meldung „Ohne öffentliche Punkte kann die Version nicht freigegeben werden.“, Status bleibt „Entwurf“ | OK |
+| TF14 | /PQ60/ | 5 öffentliche Punkte mit je 500 Zeichen | Vorschau → Freigeben | Meldung „zu lang für Discord (max. 2000 Zeichen)“, Status bleibt „Entwurf“, kein Eintrag im Protokoll | Meldung „zu lang für Discord (max. 2000 Zeichen)“, Status bleibt „Entwurf“, kein Eintrag im Protokoll | OK |
+| TF15 | /PF70/ /PF80/ | Version 5.0.2 mit 2 öffentlichem + 1 internem Punkt, Directus läuft | Vorschau -> Freigeben | Status „veroeffentlicht“; Eintrag v5.0.2 in Directus; Nachricht im Discord-Testkanal; interner Punkt nirgends | Status „veroeffentlicht“; Eintrag v5.0.2 in Directus; Nachricht im Discord-Testkanal; interner Punkt nirgends | OK |
+| TF16 | /PF90/ | TF15 durchgeführt | Protokoll öffnen | 3 Zeilen für 5.0.2: directus, directus (is_current), discord – alle „erfolgreich“ mit Zeitpunkt | 3 Zeilen für 5.0.2: directus, directus (is_current), discord – alle „erfolgreich“ mit Zeitpunkt | OK |
+| TF17 | /PF40/ | TF15 durchgeführt | Version 5.0.2 öffnen | Keine Buttons Löschen/Bearbeiten, kein Formular „Neuer Änderungspunkt“ | Keine Buttons Löschen/Bearbeiten, kein Formular „Neuer Änderungspunkt“ | OK |
+| TF18 | /PF55/ | TF15 durchgeführt | In Directus (localhost:8055) Eintrag v5.0.2 öffnen | description = öffentliche Punkte mit „, “ verbunden, ohne internen Punkt | description = öffentliche Punkte mit „, “ verbunden, ohne internen Punkt | OK |
+| TF19 | /PF85/ | Vorherige Version in Directus ist aktuell | Nach TF15 in Directus is_current prüfen | v5.0.2 = true, alle anderen = false | v5.0.2 = true, alle anderen = false | OK |
+| TF20 | /PQ20/ | TF15 durchgeführt | Discord-Nachricht und release_notes in Directus vergleichen | Gleicher Text, Discord zusätzlich mit fetter Versionsnummer | Gleicher Text, Discord zusätzlich mit fetter Versionsnummer | OK |
+| TF21 | /PQ60/ | Neue Version 4.7.1 mit öffentlichem Punkt; `docker stop rnm-directus` | Vorschau → Freigeben | Fehlermeldung; Status „freigegeben“; Protokoll: directus „fehlgeschlagen“, keine Discord-Zeile; keine Discord-Nachricht | Fehlermeldung, Status freigegeben, directus fehlgeschlagen, keine Discord-Zeile“ | OK |
+| TF22 | /PF100/ | TF21 durchgeführt; `docker start rnm-directus` | Protokoll -> „Erneut senden“ | Status „veroeffentlicht“; neue Zeilen „erfolgreich“; Button verschwindet | Status „veroeffentlicht“; neue Zeilen „erfolgreich“; Button verschwindet | OK |
+| TF23 | /PQ60/ /PF100/ | Version 4.7.2; in config.php letztes Zeichen der Webhook-URL ändern | Freigeben; danach Webhook korrigieren → „Erneut senden“ | 1. Lauf: directus erfolgreich, discord fehlgeschlagen. 2. Lauf: nur Discord gesendet, kein zweiter Directus-Eintrag | 1. Lauf: directus erfolgreich, discord fehlgeschlagen. 2. Lauf: nur Discord gesendet, kein zweiter Directus-Eintrag | OK |
+| TF24 | /PQ40/ | – | `curl -i --path-as-is http://localhost:8000/../config/config.php` aufrufen; `git check-ignore config/config.php` | Seite nicht gefunden; Befehl gibt `config/config.php` aus; Token/Webhook nirgends in der Oberfläche | Seite nicht gefunden; Befehl gibt `config/config.php` aus; Token/Webhook nirgends in der Oberfläche | OK |
+| TF25 | /PQ10/ /PQ30/ | – | TF01, TF04 und TF15 in Chrome und Firefox wiederholen | Gleiches Verhalten, alle Texte deutsch | Gleiches Verhalten, alle Texte deutsch | OK |
+| TF26 | /PQ10/ | Mehr als 5 Versionen vorhanden | Übersicht öffnen; „Alle … Versionen anzeigen“ klicken; „Weniger anzeigen“ klicken | Zuerst 5 Versionen, dann alle, dann wieder 5; Button rechts unter der Tabelle | Zuerst 5 Versionen, dann alle, dann wieder 5; Button rechts unter der Tabelle | OK |
+
