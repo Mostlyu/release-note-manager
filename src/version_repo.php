@@ -1,9 +1,10 @@
 <?php
 
+// /PF70/ Entwuerfe zuerst: ENUM sortiert nach der Reihenfolge in schema.sql
 // alle Datenbankzugriffe für die Tabelle version
 function versionen_laden(PDO $pdo): array
 {
-    $stmt = $pdo->prepare('SELECT * FROM version ORDER BY datum DESC, id DESC');
+    $stmt = $pdo->prepare('SELECT * FROM version ORDER BY status ASC,datum DESC, id DESC');
     $stmt->execute();
     return $stmt->fetchAll();
 }

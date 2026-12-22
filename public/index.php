@@ -79,8 +79,8 @@ if (!$alle) {
         <p class="fehler"><?= htmlspecialchars($fehler) ?></p>
     <?php endif; ?>
         <form method="post">
-            <label>Version <input type="text" name="versionsnummer" required></label>
-            <label>Datum <input type="date" name="datum" required></label>
+            <label>Version <input type="text" name="versionsnummer" value="<?= htmlspecialchars($_POST['versionsnummer'] ?? '') ?>" required></label>
+            <label>Datum <input type="date" name="datum" value="<?= htmlspecialchars($_POST['datum'] ?? date('Y-m-d')) ?>" required></label>
             <button type="submit">Neue Version anlegen</button>
         </form>
 </body>

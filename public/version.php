@@ -133,11 +133,11 @@ foreach ($punkte as $punkt) {
             <p><label>Kategorie
                 <select name="kategorie">
                     <option value="Neu">Neu</option>
-                    <option value="Verbessert" <?= ($bearbeiten['kategorie'] ?? '') === 'Verbessert' ? 'selected' : '' ?>>Verbessert</option>
+                    <option value="Verbessert" <?= ($_POST['kategorie'] ?? $bearbeiten['kategorie'] ?? '') === 'Verbessert' ? 'selected' : '' ?>>Verbessert</option>
                 </select></label></p>
             <p>Sichtbarkeit:
-                <label><input type="radio" name="sichtbarkeit" value="intern" <?= ($bearbeiten['sichtbarkeit'] ?? 'intern') === 'intern' ? 'checked' : '' ?>> intern</label>
-                <label><input type="radio" name="sichtbarkeit" value="oeffentlich" <?= ($bearbeiten['sichtbarkeit'] ?? '') === 'oeffentlich' ? 'checked' : '' ?>> öffentlich</label></p>
+                <label><input type="radio" name="sichtbarkeit" value="intern" <?= ($_POST['sichtbarkeit'] ?? $bearbeiten['sichtbarkeit'] ?? 'intern') === 'intern' ? 'checked' : '' ?>> intern</label>
+                <label><input type="radio" name="sichtbarkeit" value="oeffentlich" <?= ($_POST['sichtbarkeit'] ?? $bearbeiten['sichtbarkeit'] ?? '') === 'oeffentlich' ? 'checked' : '' ?>> öffentlich</label></p>
             <button type="submit"><?= $bearbeiten ? 'Speichern' : 'Hinzufügen' ?></button>
             <?php if ($bearbeiten): ?>
                 <a href="version.php?id=<?= (int) $version['id'] ?>">Abbrechen</a>
