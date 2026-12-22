@@ -40,8 +40,18 @@ function kurzbeschreibung(array $punkte): string
     return mb_substr($text, 0, 500);
 }
 
-// /PQ20/ Text fuer Discord: Versionsnummer fett, darunter das gemeinsame Template
-function discord_text(array $version, string $releaseNote): string
-    {
-        return '**Version ' . $version['versionsnummer'] . "**\n\n" . $releaseNote;
-    }
+// /PF80/ Titel der Discord-Karte
+function discord_titel(array $version): string
+{
+    return '🚀 Envoix ' . $version['versionsnummer'];
+}
+
+// /PQ20/ gemeinsames Template, nur die Ueberschriften fuer Discord anpassen
+function discord_text(string $releaseNote): string
+{
+    return str_replace(
+        ['## Neu', '## Verbessert'],
+        ['**✨ Neu**', '**🛠️ Verbessert**'],
+        $releaseNote
+    );
+}

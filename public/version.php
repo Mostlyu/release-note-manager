@@ -129,7 +129,7 @@ foreach ($punkte as $punkt) {
             <?php else: ?>
                 <input type="hidden" name="aktion" value="anlegen">
             <?php endif; ?>
-            <p><label>Text<br><textarea name="text" rows="3" cols="60" maxlength="500" required><?= htmlspecialchars($_POST['text'] ?? $bearbeiten['text'] ?? '') ?></textarea></label></p>
+            <p><label>Text<br><textarea name="text" rows="3" cols="60" maxlength="500" required autofocus><?= htmlspecialchars($_POST['text'] ?? $bearbeiten['text'] ?? '') ?></textarea></label></p>
             <p><label>Kategorie
                 <select name="kategorie">
                     <option value="Neu">Neu</option>

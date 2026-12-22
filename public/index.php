@@ -21,8 +21,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $fehler = 'Die Versionsnummer muss das Format 4.5.0 haben.';
     } else {
         try {
-            version_anlegen($pdo, $versionsnummer, $datum);
-            header('Location: index.php');
+            $id = version_anlegen($pdo, $versionsnummer, $datum);
+            header('Location: version.php?id=' . $id);
             exit;
         } catch (PDOException $e) {
             // 1062 = doppelter Eintrag (UNIQUE)

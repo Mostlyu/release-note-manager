@@ -3,7 +3,7 @@
 
 // /PF80/ Text an den Discord-Webhook senden
 // Rueckgabe: '' bei Erfolg, sonst Fehlermeldung (fuer /PF90/)
-function discord_senden(string $webhookUrl, string $text): string
+function discord_senden(string $webhookUrl, string $titel, string $text): string
 {
     // Discord erlaubt hoechstens 2000 Zeichen pro Nachricht
     if (mb_strlen($text) > 2000) {
@@ -11,7 +11,12 @@ function discord_senden(string $webhookUrl, string $text): string
     }
 
     $daten = [
-        'content' => $text,
+        // Embed = Karte mit Titel und farbigem Balken
+        'embeds' => [[
+            'title' => $titel,
+            'description' => $text,
+            'color' => 0x5865F2,   // Balken links, Discord erwartet eine Zahl
+        ]],
         'allowed_mentions' => ['parse' => []],
     ];
 
@@ -70,9 +75,9 @@ function version_veroeffentlichen(PDO $pdo, array $version): string
         return $fehler;   // /PQ60/ Abbruch: Discord wird nicht versucht
     }
 
-    // Discord: Versionsnummer fett als Ueberschrift, darunter das gemeinsame Template
-    $discordText = discord_text($version, $releaseNote);
-    $fehler = discord_senden($config['discord_webhook_url'], $discordText);
+    // Discord: Versionsnummer als Titel der Karte, darunter das gemeinsame Template
+    $discordText = discord_text($releaseNote);
+    $fehler = discord_senden($config['discord_webhook_url'], discord_titel($version), $discordText);
     protokoll_schreiben($pdo, $versionId, 'discord', $fehler);
 
     if ($fehler !== '') {
